@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="kr">
+<html lang="ko">
 
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <title>Portfolio</title>
-    <meta content="" name="description">
-    <meta content="" name="keywords">
+    <title>김강건 | PHP·Laravel 웹 백엔드 개발자</title>
+    <meta content="5년 차 PHP·Laravel·MySQL 백엔드 웹 개발자 김강건 포트폴리오" name="description">
+    <meta content="PHP, Laravel, MySQL, MariaDB, 백엔드, 웹 개발자, PG 연동, 결제 시스템" name="keywords">
 
-    <meta property="og:title" content="Portfolio" />
-    <meta property="og:url" content="http://www.asufi.tk/" />
+    <meta property="og:title" content="김강건 | PHP·Laravel 웹 백엔드 개발자" />
+    <meta property="og:url" content="https://kangkun-kim.github.io/portfolio/" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="./img/hero-bg.png" />
-    <meta property="og:title" content="Portfolio" />
-    <meta property="og:description" content="Developer Portfolio" />
+    <meta property="og:image" content="https://kangkun-kim.github.io/portfolio/img/hero-bg.png" />
+    <meta property="og:description" content="PHP·Laravel·MySQL 백엔드 개발자 김강건 포트폴리오" />
 
     <!-- Favicons -->
     <link href="./img/favicon.png" rel="icon">
@@ -55,6 +54,24 @@
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+
+        .skill-tag {
+            background: #eef4fb;
+            color: #0563bb;
+            border: 1px solid #cfe0f5;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
         }
     </style>
 
@@ -124,7 +141,7 @@
 
                 <div class="row">
                     <div class="col-lg-4">
-                        <img src="./img/profile-img.jpg" class="img-fluid" alt="">
+                        <img src="./img/profile-img.jpg" class="img-fluid" alt="김강건 프로필 이미지">
                     </div>
                     <div class="col-lg-8 pt-4 pt-lg-0 content">
                         <br>
@@ -161,6 +178,8 @@
 
                 <div class="row skills-content" id="skills-container">
                 </div>
+                <div class="skill-tags" id="skill-tags-container">
+                </div>
             </div>
         </section>
         <!-- End Skills Section -->
@@ -173,7 +192,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-lg-6">
+                    <div class="col-lg-8">
                         <h3 class="resume-title">경력</h3>
                         <div id="resume-container"></div>
                     </div>
@@ -190,7 +209,6 @@
 
                 <div class="section-title">
                     <h2>Project</h2>
-                
                 </div>
 
                 <div class="row">
@@ -241,7 +259,7 @@
     <script src="./vendor/counterup/counterup.min.js"></script>
     <script src="./vendor/isotope-layout/isotope.pkgd.min.js"></script>
     <script src="./vendor/venobox/venobox.min.js"></script>
-    <script src="./vendor/owl.carousel/owl.carousel.min.js"></script>
+    <script src="./vendor/owl.carousel/assets/owl.carousel.min.js"></script>
     <script src="./vendor/typed.js/typed.min.js"></script>
     <script src="./vendor/aos/aos.js"></script>
 
@@ -251,60 +269,45 @@
     <script>
         let siteData = null;
 
-        const calculateAge = (birthday) => {
-            const currentDate = new Date();
-            const currentYear = currentDate.getFullYear();
-            const currentMonth = currentDate.getMonth();
-            const currentDay = currentDate.getDate();
-
-            const birthParts = birthday.split('-');
-            const birthDate = new Date(parseInt(birthParts[0]), parseInt(birthParts[1]) - 1, parseInt(birthParts[2]));
-
-            let age = currentYear - birthDate.getFullYear();
-
-            if (currentMonth < birthDate.getMonth() ||
-                (currentMonth === birthDate.getMonth() && currentDay < birthDate.getDate())) {
-                age--;
-            }
-
-            return age;
-        }
-
         const calculateCareer = (careerStart) => {
             const startParts = careerStart.split('-');
             const startDate = new Date(parseInt(startParts[0]), parseInt(startParts[1]) - 1, 1);
             const currentDate = new Date();
 
             let years = currentDate.getFullYear() - startDate.getFullYear();
-            let months = currentDate.getMonth() - startDate.getMonth();
+            let months = currentDate.getMonth() - startDate.getMonth() + 1;
 
-            if (months < 0) {
+            if (months >= 12) {
+                years += Math.floor(months / 12);
+                months = months % 12;
+            } else if (months < 0) {
                 years--;
                 months += 12;
             }
 
-            months += 1;
-
+            if (months === 0) {
+                return `${years}년`;
+            }
             return `${years}년 ${months}개월`;
         }
 
         const renderSocialLinks = (containerId, profile) => {
             const container = document.getElementById(containerId);
             container.innerHTML = `
-                <a href="${profile.github}" class="github"><i class="bx bxl-github"></i></a>
+                <a href="${profile.github}" class="github" target="_blank" rel="noopener"><i class="bx bxl-github"></i></a>
+                ${profile.blog ? `<a href="${profile.blog}" class="blog" target="_blank" rel="noopener"><i class="bx bx-book"></i></a>` : ''}
             `;
         }
 
         const renderHero = (profile) => {
             renderSocialLinks('hero-social-links', profile);
 
-            // typed.js 초기화
             if ($('.typed').length) {
                 new Typed('#typed-text', {
                     strings: profile.typedItems,
                     loop: true,
-                    typeSpeed: 100,
-                    backSpeed: 50,
+                    typeSpeed: 90,
+                    backSpeed: 45,
                     backDelay: 2000
                 });
             }
@@ -312,23 +315,18 @@
 
         const renderAbout = (profile) => {
             const career = calculateCareer(profile.careerStart);
-            const age = calculateAge(profile.birthday);
 
-            document.getElementById('about-greeting').textContent = `안녕하세요 웹개발자 ${profile.name} 입니다.`;
+            document.getElementById('about-greeting').textContent = `안녕하세요, 웹 백엔드 개발자 ${profile.name}입니다.`;
             document.getElementById('about-title').textContent = profile.title;
 
             document.getElementById('about-info-left').innerHTML = `
                 <li><i class="bi bi-chevron-right"></i> <strong>Name:</strong> <span>${profile.name}</span></li>
-                <li><i class="bi bi-chevron-right"></i> <strong>GitHub:</strong> <span><a href="${profile.github}">${profile.github}</a></span></li>
-                <li><i class="bi bi-chevron-right"></i> <strong>Email:</strong> <span>${profile.email}</span></li>
-                <li><i class="bi bi-chevron-right"></i> <strong>Phone:</strong> <span>${profile.phone}</span></li>
+                <li><i class="bi bi-chevron-right"></i> <strong>GitHub:</strong> <span><a href="${profile.github}" target="_blank" rel="noopener">${profile.github}</a></span></li>
             `;
 
             document.getElementById('about-info-right').innerHTML = `
-                <li><i class="bi bi-chevron-right"></i> <strong>Birthday:</strong> <span>${profile.birthday}</span></li>
-                <li><i class="bi bi-chevron-right"></i> <strong>Age:</strong> <span>${age}</span></li>
+                <li><i class="bi bi-chevron-right"></i> <strong>Email:</strong> <span><a href="mailto:${profile.email}">${profile.email}</a></span></li>
                 <li><i class="bi bi-chevron-right"></i> <strong>Career:</strong> <span>${career}</span></li>
-                
             `;
 
             let aboutText = profile.aboutText.replace(/<span class="career"><\/span>/g, career);
@@ -337,14 +335,13 @@
             renderSocialLinks('footer-social-links', profile);
         }
 
-        const renderSkills = (skills) => {
+        const renderSkills = (skills, skillTags) => {
             const container = document.getElementById('skills-container');
             let html = '';
 
             for (let i = 0; i < skills.length; i += 2) {
                 html += '<div class="col-lg-6">';
 
-                // First skill in pair
                 html += `
                     <div class="progress">
                         <span class="skill">${skills[i].name} <i class="val">${skills[i].percentage}%</i></span>
@@ -354,7 +351,6 @@
                     </div>
                 `;
 
-                // Second skill in pair (if exists)
                 if (skills[i + 1]) {
                     html += `
                         <div class="progress">
@@ -370,6 +366,11 @@
             }
 
             container.innerHTML = html;
+
+            const tagsContainer = document.getElementById('skill-tags-container');
+            if (Array.isArray(skillTags) && skillTags.length > 0) {
+                tagsContainer.innerHTML = skillTags.map(tag => `<span class="skill-tag">${tag}</span>`).join('');
+            }
         }
 
         const renderResume = (resume) => {
@@ -377,11 +378,12 @@
             let html = '';
 
             resume.forEach(item => {
+                const desc = (item.description || '').replace(/\n/g, '<br>');
                 html += `
                     <div class="resume-item">
                         <h4>${item.title}</h4>
                         <h5>${item.period}</h5>
-                        <p><em>${item.description}</em></p>
+                        <p><em>${desc}</em></p>
                     </div>
                 `;
             });
@@ -397,10 +399,10 @@
                 html += `
                     <div class="col-lg-4 col-md-6 portfolio-item ${project.filter}">
                         <div class="portfolio-wrap">
-    <div class="thumb-box">
-        <img src="${project.thumbnail}" alt="">
-    </div>
-    <div class="portfolio-info">
+                            <div class="thumb-box">
+                                <img src="${project.thumbnail}" alt="${project.name}">
+                            </div>
+                            <div class="portfolio-info">
                                 <h4>${project.name}</h4>
 
                                 <div class="portfolio-links">
@@ -454,11 +456,10 @@
 
                     renderHero(data.profile);
                     renderAbout(data.profile);
-                    renderSkills(data.skills);
+                    renderSkills(data.skills, data.skillTags);
                     renderResume(data.resume);
                     renderProjects(data.projects);
 
-                    // 포트폴리오 필터 재초기화
                     setTimeout(() => {
                         initIsotope();
                         initVenobox();
