@@ -56,11 +56,70 @@
             object-fit: contain;
         }
 
+        .thumb-text {
+            background: linear-gradient(135deg, #0b2e59 0%, #165599 100%);
+            color: #ffffff;
+            text-align: center;
+            padding: 24px;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .thumb-text strong {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .thumb-text span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.5;
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .skill-group {
+            background: #ffffff;
+            border: 1px solid #e6ebf1;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .skill-group h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 12px;
+        }
+
+        .skill-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-pill {
+            background: #f1f5f9;
+            color: #1e293b;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
         .skill-tags {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-top: 24px;
+            margin-top: 22px;
             justify-content: center;
         }
 
@@ -269,21 +328,34 @@
     <script>
         let siteData = null;
 
-        const calculateCareer = (careerStart) => {
-            const startParts = careerStart.split('-');
-            const startDate = new Date(parseInt(startParts[0]), parseInt(startParts[1]) - 1, 1);
+        const calculateCareer = (profile) => {
             const currentDate = new Date();
+            let totalMonths = 0;
 
-            let years = currentDate.getFullYear() - startDate.getFullYear();
-            let months = currentDate.getMonth() - startDate.getMonth() + 1;
-
-            if (months >= 12) {
-                years += Math.floor(months / 12);
-                months = months % 12;
-            } else if (months < 0) {
-                years--;
-                months += 12;
+            if (Array.isArray(profile.careerPeriods) && profile.careerPeriods.length > 0) {
+                profile.careerPeriods.forEach(p => {
+                    const s = p.start.split('-');
+                    const startY = parseInt(s[0]);
+                    const startM = parseInt(s[1]) - 1;
+                    let endY = currentDate.getFullYear();
+                    let endM = currentDate.getMonth();
+                    if (p.end) {
+                        const e = p.end.split('-');
+                        endY = parseInt(e[0]);
+                        endM = parseInt(e[1]) - 1;
+                    }
+                    const diff = (endY - startY) * 12 + (endM - startM) + 1;
+                    if (diff > 0) totalMonths += diff;
+                });
+            } else {
+                const startParts = profile.careerStart.split('-');
+                const startY = parseInt(startParts[0]);
+                const startM = parseInt(startParts[1]) - 1;
+                totalMonths = (currentDate.getFullYear() - startY) * 12 + (currentDate.getMonth() - startM) + 1;
             }
+
+            const years = Math.floor(totalMonths / 12);
+            const months = totalMonths % 12;
 
             if (months === 0) {
                 return `${years}년`;
@@ -314,7 +386,7 @@
         }
 
         const renderAbout = (profile) => {
-            const career = calculateCareer(profile.careerStart);
+            const career = calculateCareer(profile);
 
             document.getElementById('about-greeting').textContent = `안녕하세요, 웹 백엔드 개발자 ${profile.name}입니다.`;
             document.getElementById('about-title').textContent = profile.title;
@@ -337,35 +409,23 @@
 
         const renderSkills = (skills, skillTags) => {
             const container = document.getElementById('skills-container');
-            let html = '';
+            container.className = 'skill-grid';
 
-            for (let i = 0; i < skills.length; i += 2) {
-                html += '<div class="col-lg-6">';
+            const grouped = {};
+            skills.forEach(skill => {
+                const group = skill.group || 'Tech Stack';
+                if (!grouped[group]) grouped[group] = [];
+                grouped[group].push(skill.name);
+            });
 
-                html += `
-                    <div class="progress">
-                        <span class="skill">${skills[i].name} <i class="val">${skills[i].percentage}%</i></span>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar" role="progressbar" aria-valuenow="${skills[i].percentage}" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
+            container.innerHTML = Object.entries(grouped).map(([group, items]) => `
+                <div class="skill-group">
+                    <h4>${group}</h4>
+                    <div class="skill-pills">
+                        ${items.map(name => `<span class="skill-pill">${name}</span>`).join('')}
                     </div>
-                `;
-
-                if (skills[i + 1]) {
-                    html += `
-                        <div class="progress">
-                            <span class="skill">${skills[i + 1].name} <i class="val">${skills[i + 1].percentage}%</i></span>
-                            <div class="progress-bar-wrap">
-                                <div class="progress-bar" role="progressbar" aria-valuenow="${skills[i + 1].percentage}" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                html += '</div>';
-            }
-
-            container.innerHTML = html;
+                </div>
+            `).join('');
 
             const tagsContainer = document.getElementById('skill-tags-container');
             if (Array.isArray(skillTags) && skillTags.length > 0) {
@@ -396,17 +456,19 @@
             let html = '';
 
             projects.forEach(project => {
+                const thumbHtml = project.thumbnail
+                    ? `<div class="thumb-box"><img src="${project.thumbnail}" alt="${project.name}"></div>`
+                    : `<div class="thumb-box thumb-text"><strong>${project.thumbnailTitle || project.name}</strong><span>${project.thumbnailSubtitle || project.framework || ''}</span></div>`;
+
                 html += `
                     <div class="col-lg-4 col-md-6 portfolio-item ${project.filter}">
                         <div class="portfolio-wrap">
-                            <div class="thumb-box">
-                                <img src="${project.thumbnail}" alt="${project.name}">
-                            </div>
+                            ${thumbHtml}
                             <div class="portfolio-info">
                                 <h4>${project.name}</h4>
 
                                 <div class="portfolio-links">
-                                    <a href="./project.html?name=${project.id}"
+                                    <a href="./project.html?name=${encodeURIComponent(project.id)}"
                                         data-gall="portfolioDetailsGallery" data-vbtype="iframe" class="venobox"
                                         title="Portfolio Details"><i class="bx bx-link"></i></a>
                                 </div>

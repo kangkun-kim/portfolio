@@ -6,7 +6,12 @@
     "github": "https://github.com/kangkun-kim",
     "blog": "https://asufi.tistory.com",
     "email": "chaos_5126@naver.com",
-    "careerStart": "2022-01-01",
+    "careerStart": "2021-10-18",
+    "careerPeriods": [
+      { "start": "2021-10-18", "end": "2022-11-18" },
+      { "start": "2023-01-09", "end": "2026-01-24" },
+      { "start": "2026-02-09", "end": null }
+    ],
     "typedItems": [
       "Kim Kang Kun",
       "PHP / Laravel Backend Developer",
@@ -15,12 +20,13 @@
     "aboutText": "PHP·Laravel·MySQL 기반 백엔드 웹 개발자 김강건입니다.<br>실무 <span class=\"career\"></span> 동안 의료 학회, 국제학술대회, 선불업·결제 플랫폼의 개발과 운영을 맡아 왔습니다.<br>10년 이상 된 레거시 PHP 시스템을 Laravel 기반으로 재설계하고, 뒤엉킨 구버전 DB를 정제·이관해 안정화한 경험이 있습니다.<br><strong>NHN KCP · KG이니시스 · 토스페이먼츠 · KICC · 헥토파이낸셜 · 페이레터 · 엑심베이</strong> 등 국내외 7개 PG사 결제·정산 연동과<br>선불 PIN 생성·재생성, 결제 정합성 검증, 역할별 권한 분리, 바인딩 쿼리 기반 보안 대응까지 서비스 안정성에 집중합니다."
   },
   "skills": [
-    { "name": "PHP", "percentage": 85 },
-    { "name": "Laravel", "percentage": 75 },
-    { "name": "MySQL / MariaDB", "percentage": 75 },
-    { "name": "JavaScript / jQuery", "percentage": 75 },
-    { "name": "HTML / CSS", "percentage": 80 },
-    { "name": "Git", "percentage": 65 }
+    { "name": "PHP", "group": "Backend" },
+    { "name": "Laravel", "group": "Backend" },
+    { "name": "REST API / 외부 PG 연동", "group": "Backend" },
+    { "name": "MySQL / MariaDB", "group": "Database" },
+    { "name": "JavaScript / jQuery", "group": "Frontend & Tools" },
+    { "name": "HTML / CSS", "group": "Frontend & Tools" },
+    { "name": "Git", "group": "Frontend & Tools" }
   ],
   "skillTags": [
     "국내외 PG 7곳 연동 (KCP·이니시스·토스·KICC·헥토·페이레터·엑심베이)",
@@ -50,6 +56,20 @@
     }
   ],
   "projects": [
+    {
+      "id": "한국프리페이드",
+      "name": "선불업·결제 플랫폼 (한국프리페이드)",
+      "category": "신규개발",
+      "filter": "filter-web",
+      "thumbnail": null,
+      "thumbnailTitle": "선불업·결제 플랫폼",
+      "thumbnailSubtitle": "PHP · MySQL · 결제 정합성 · 보안 (보안상 화면 비공개)",
+      "images": [],
+      "framework": "PHP / MySQL",
+      "github": null,
+      "link": null,
+      "description": "현재 재직 중인 한국프리페이드에서 쇼핑몰·선불업 시스템의 백엔드 개발과 운영을 담당하고 있습니다. 선불 PIN 생성·재생성 로직을 개발하고, 결제 데이터 정합성 검증과 데이터 독립성·보안 강화를 중심으로 안정적인 운영 환경을 유지하고 있습니다. (서비스 특성 및 보안상 실제 화면 캡처는 공개하지 않습니다.)"
+    },
     {
       "id": "내과학회",
       "name": "내과학회",
